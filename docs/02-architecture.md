@@ -1,5 +1,6 @@
 # 02 — 可擴充架構設計（Architecture RFC）：Local AI Factory
 
+> **版本**：v0.2-rfc（已整合 [Codex 獨立審閱](reviews/01-codex-rfc-review.md) P0 修正；信任邊界詳見 [04-threat-model.md](04-threat-model.md)）  
 > **架構風格**：Local-First **模組化單體（Modular Monolith）** ＋ **Adapter 可插拔介面** ＋ **Event-Driven 擴充預留**  
 > **設計哲學**：先用單一進程把核心跑穩，但從第一天就把「角色防呆、事件流、多專案、Worktree 隔離」的骨架立對，避免未來演進時推倒重來。
 
@@ -67,11 +68,12 @@ flowchart TD
 
 只靠 Prompt 寫在 `AGENTS.md` 屬於「軟約束」；本架構採用**雙層硬防線**：
 
-### 第一層：插頭層（MCP `tools/list` 過濾 ＋ RBAC ＋ TBAC）
-1. **Deny-by-Default 工具隱藏**：不同角色連入 MCP 時攜帶各自的 Role Profile / 本機 Token，Server 在 `tools/list` 階段直接過濾，**讓無權限的角色連按鈕都看不到**。
-2. **TBAC（Task-Based Access Control，任務級權限）**：
-   - `task_submit` 檢查：`caller_session_id === active_lease.holder_session_id`（只能提交自己認領中的工單）。
-   - `review_submit` 檢查：`reviewer_actor !== last_submitter_actor` 且 `role === 'reviewer'`（從程式鎖死 Maker / Checker 分離）。
+### 第一層：插頭層（`tools/list` 過濾 ＋ 伺服端每次 `tools/call` 強制授權）
+1. **呈現過濾不等於授權**：`tools/list` 僅用來減少 AI 試探與 Token 浪費；由於 MCP Client 可能快取工具列表或直接發送請求，**每一次 `tools/call` 都必須在伺服端重新驗證 RBAC + TBAC**。
+2. **不可自報的 Actor / Session 身分**：`role`、`actor` 與 `session_id` 由 MCP 啟動設定（`stdio`）或獨立的伺服端連線憑證（HTTP）決定，**嚴禁由 LLM 在工具參數中自報**，且憑證不得存放於 Agent 可讀取的 Repo 目錄內。
+3. **TBAC（Task-Based Access Control）＋ Fencing Token**：
+   - `task_submit` 檢查：`caller_session_id === active_lease.holder_session_id` **且** `lease_generation === task.current_lease_generation`（防止 Lease 過期後舊 Maker 遲交覆蓋新狀態）。
+   - `review_submit` 檢查：`reviewer_actor !== last_submitter_actor` 且 `role === 'reviewer'`。
 
 | MCP Tool | `planner` | `maker` | `reviewer` | `pm`（Control Plane） | 額外 TBAC / 政策檢查 |
 | :--- | :---: | :---: | :---: | :---: | :--- |
@@ -85,9 +87,9 @@ flowchart TD
 | `review_submit` | ❌ | ❌ | ✅ | ❌ | 強制綁定 `commit_sha`、檢查審查者 ≠ 提交者 |
 | **開單 / 放行 / 核准 Wiki** | ❌ | ❌ | ❌ | ✅ | **HITL 斷路器**：MCP 不對 AI 暴露 |
 
-### 第二層：環境層（OS Sandbox ＋ Out-of-Worktree Root of Trust）
-- 即使 Reviewer 具有本機終端機工具，仍應在 **Read-Only Sandbox** 與 **Out-of-Worktree Runner** 下執行。
-- 後端 `Governance Policy Engine` 獨立執行本機 `git rev-parse` 驗證提交的 `commit_sha` 是否真實存在且與受審版本一致；任何私下修改都會導致 SHA 不符，舊版 `PASS` 自動失效。
+### 第二層：環境層（CLI Read-Only Sandbox ＋ 即時 Git HEAD/Tree 驗算）
+- **Phase 1 起即強制唯讀沙箱**：Reviewer 必須透過受沙箱限制的唯讀環境執行（例如 `codex exec -s read-only`），Phase 2 再疊加 Out-of-Worktree Runner 與 Git Worktree 隔離。
+- **三節點即時 SHA 與乾淨工作樹驗證**：後端 `GitEvidenceAdapter` 於 `task_submit`、`review_submit` 與 `pm.approve` **即時**核對：`commit_sha` 必須等於指定 Repo 指定分支當前的 HEAD、工作樹無未提交髒檔；若合併採 Squash/Rebase，放行前必須核對受審 Tree SHA 一致。任何漂移皆立即拒絕並將舊 `PASS` 標記為 `STALE`。
 
 ---
 
@@ -111,19 +113,21 @@ stateDiagram-v2
 
 ---
 
-## 5. SQLite 核心資料模型（V1 五張核心表）
+## 5. SQLite 核心資料模型與原子轉移（V1 五張核心表）
 
-單機採用 **SQLite（啟用 `PRAGMA journal_mode = WAL;` 與 `busy_timeout = 5000;`）**，確保多進程讀寫穩定且零外部 DB 維運負擔：
+- **檔案存放位置規範**：SQLite 資料庫（含 `-wal` / `-shm`）與暫存工作目錄**必須置於非雲端同步的本機目錄**（例如 Windows 的 `%LOCALAPPDATA%\local-ai-factory\`），**嚴禁存放於 OneDrive / Dropbox 等同步資料夾內**。
+- **原子併發控制**：除啟用 `PRAGMA journal_mode = WAL;` 與 `busy_timeout = 5000;` 外，所有狀態轉移（領單、續約、提交、審查、放行）皆在 **SQLite Transaction 內以條件更新（`WHERE status = ? AND lease_generation = ?`）** 執行，以單調遞增的 `lease_generation`（Fencing Token）杜絕遲交與搶單競態。
+- **相依檢查不變條件**：建立或更新 `depends_on_json` 時，伺服端強制檢查僅限合法專案內參照並拒絕循環依賴（DAG 驗證）。
 
 1. **`projects`**：多專案註冊表
    - `project_id`, `name`, `repo_path`, `default_branch`, `agents_md_path`, `wiki_namespace`, `workflow_mode`（`lightweight` | `stage-gate-00-07`）, `gate_runner_path`（選填，指向 Out-of-Worktree Runner）
 2. **`tasks`**：工單主表
-   - `task_id`（結構化短 ID，如 `t-a1b2`）, `project_id`, `title`, `acceptance_criteria`, `depends_on_json`（前置工單陣列）, `gate_number`（選填 `00`–`07`）, `status`, `branch`, `worktree_path`（預留 Worktree 隔離）, `current_commit_sha`, `wiki_pointers_json`
-3. **`task_leases`**：認領租約表（防當機卡死 & TBAC 基礎）
-   - `lease_id`, `task_id`, `holder_actor`, `holder_role`, `holder_session_id`, `acquired_at`, `expires_at`, `released_at`
-4. **`reviews`**：獨立品管紀錄表（嚴格綁定 SHA）
-   - `review_id`, `task_id`, `commit_sha`, `reviewer_actor`, `verdict`（`PASS` | `FAIL`）, `is_stale`（Boolean，SHA 異動即標記為 1）, `findings_md`, `evidence_ref`, `created_at`
-5. **`task_events`**：不可竄改稽核事件流（Append-Only）
+   - `task_id`（結構化短 ID，如 `t-a1b2`）, `project_id`, `title`, `acceptance_criteria`, `depends_on_json`（前置工單陣列，DAG 驗證）, `gate_number`（選填 `00`–`07`）, `status`, `current_lease_generation`（單調遞增 Fencing Token）, `branch`, `worktree_path`（預留 Worktree 隔離）, `current_commit_sha`, `current_tree_sha`, `wiki_pointers_json`
+3. **`task_leases`**：認領租約表（防當機卡死 & TBAC Fencing 基礎）
+   - `lease_id`, `task_id`, `lease_generation`, `holder_actor`, `holder_role`, `holder_session_id`, `acquired_at`, `expires_at`, `released_at`
+4. **`reviews`**：獨立品管紀錄表（嚴格綁定 SHA 與 Tree）
+   - `review_id`, `task_id`, `submission_generation`, `commit_sha`, `tree_sha`, `reviewer_actor`, `verdict`（`PASS` | `FAIL`）, `is_stale`（Boolean，即時驗算不符即標記為 1）, `findings_md`, `evidence_ref`, `created_at`
+5. **`task_events`**：應用層 Append-Only 稽核事件流
    - `event_id`, `task_id`, `event_type`（`task.created` / `task.claimed` / `task.submitted` / `review.submitted` / `review.stale` / `pm.approved` / `wiki.proposed`）, `actor`, `role`, `payload_json`, `created_at`
 
 ---
@@ -135,13 +139,13 @@ stateDiagram-v2
 | **Core Kernel & MCP** | Node.js + TypeScript（`@modelcontextprotocol/sdk`） | MCP 官方 SDK 最成熟，與既有本機網頁／Gateway 技術棧完全一致 |
 | **狀態儲存** | SQLite（`better-sqlite3`，WAL 模式） | 單檔零維運、交易強一致、效能極高、天然 Local-First |
 | **知識儲存** | Obsidian Markdown（既有 Local LLM Wiki） | 人類可直接閱讀編輯、版本可追蹤、不鎖死特定資料庫 |
-| **版控與隔離** | Git CLI（分支驗證 + 後期 `git worktree`） | 直接以 Commit SHA 作為不可偽造的證據封條 |
+| **版控與隔離** | Git CLI（乾淨工作樹 + HEAD/Tree SHA 驗證 + 後期 `git worktree`） | 以 Commit/Tree SHA 作為即時可驗證的證據封條 |
 | **Control Plane（PM 介面）** | Phase 1 先用極簡 CLI；Phase 3 複用既有 React / Vite + Express SSE 看板 | 先把核心與防呆插頭跑通，不讓前端 UI 拖慢核心驗證 |
 
 ---
 
 ## 7. 未來可擴充邊界（不改核心即可擴充）
 
-- **掛接更多 AI 工具**：任何支援 MCP 的新工具（Cursor、Claude Code、Gemini CLI 等），只要配發對應 Role Profile 即可上工。
+- **掛接更多 AI 工具（需通過 Client 相容性矩陣驗證）**：新增 MCP Client 時，須通過最小相容性測試（`tools/list` 快取行為、直接呼叫隱藏工具被伺服端拒絕、斷線重連與終端機隔離配置），確認符合威脅模型後再納入正式支援。
 - **啟用平行施工**：實作 `WorktreeManager` 自動讀寫 `tasks.worktree_path`，搭配 `doctor` 指令清理孤兒目錄，即可同時跑多位 Maker。
 - **從 Pull 升級為半自動 Push**：在 `Internal Event Bus` 掛上 `RunnerAdapter`，監聽 `task.submitted` 自動觸發 Out-of-Worktree 的唯讀審查腳本，跑完自動寫回 `review_submit`，但**最終合併與 Wiki 寫入永遠保留人類斷路器**。

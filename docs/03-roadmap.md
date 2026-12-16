@@ -1,5 +1,6 @@
 # 03 — 分階段演進路線圖（Phased Roadmap）：Local AI Factory
 
+> **版本**：v0.2-rfc（已整合 [Codex 獨立審閱](reviews/01-codex-rfc-review.md) P0/P1 修正）  
 > **原則**：每個階段都是**可獨立驗證、可馬上投入真實開發使用**的里程碑，不為了未來假想需求過度設計，但每個階段的資料模型都為下一階段留好插槽。
 
 ---
@@ -33,16 +34,17 @@
 ## Phase 1：V1 核心骨架與最小端到端閉環（MVP）
 
 - **範圍**：
-  1. 建立 `workbench-core`（Node.js + TypeScript + SQLite WAL 5 張核心表）。
+  1. 建立 `workbench-core`（Node.js + TypeScript + SQLite WAL 5 張核心表，資料庫強制置於非雲端同步目錄如 `%LOCALAPPDATA%\local-ai-factory\`），並以 Transaction 條件更新 ＋ `lease_generation` Fencing Token 實作原子狀態轉移。
   2. 實作 **Role-Scoped MCP Server**：
-     - `tools/list` 依角色動態隱藏無權限工具（Deny-by-Default）。
-     - 實作 `RBAC + TBAC`（Lease 持有者檢查、審查者 ≠ 提交者檢查）。
-     - 提供 8 個核心工具：`wiki_search`、`wiki_read`、`wiki_propose`、`task_list`、`task_claim`（含前置相依檢查與指標包回傳）、`task_submit`（含 Git SHA 驗算）、`review_submit`、`gate_status`。
-  3. 實作 3 個薄 Adapter：`KnowledgeAdapter`（接既有 Obsidian LLM Wiki）、`InstructionResolver`（自動載入專案 `AGENTS.md`）、`GitEvidenceAdapter`（SHA 驗算與 `STALE` 自動作廢）。
-  4. 提供極簡 **PM CLI**（開單、核對 SHA 最終放行、檢視／核准 Wiki Proposal）。
+     - `tools/list` 依角色過濾工具，且**每次 `tools/call` 在伺服端重新強制驗證 RBAC + TBAC**（不可自報 Actor/Role）。
+     - 提供 8 個核心工具：`wiki_search`、`wiki_read`、`wiki_propose`（含原文基準 Hash 衝突檢查）、`task_list`、`task_claim`（含 DAG 前置相依檢查與指標包回傳）、`task_submit`（含即時 Git HEAD 與乾淨工作樹驗算）、`review_submit`、`gate_status`。
+  3. **Phase 1 即落實真唯讀 Reviewer**：Reviewer 強制於 CLI Read-Only Sandbox（例如 `codex exec -s read-only`）執行，確保 Phase 1 即可驗證獨立唯讀審查，不依賴 Phase 2 的 Worktree 才生效。
+  4. 實作 3 個薄 Adapter：`KnowledgeAdapter`（接既有 Obsidian LLM Wiki）、`InstructionResolver`（自動載入專案 `AGENTS.md`）、`GitEvidenceAdapter`（三節點即時 SHA/Tree 驗算與 `STALE` 標記）。
+  5. 提供極簡 **PM CLI**（開單、即時核對 SHA/Tree 最終放行、檢視／核准 Wiki Proposal）。
 - **完成定義（DoD）**：
-  - 防呆測試全過（Reviewer 看不到施工工具、越權呼叫 100% 被擋、改動一行新 Commit 後舊 `PASS` 自動變 `STALE`）。
-  - 以真實小型專案完整跑通 1 次「開單 → 領單 → 實作 → 唯讀 FAIL 退件 → 重工 → PASS → PM 放行 → Wiki 草稿回寫」閉環。
+  - 針對主流本機 MCP Client 跑過越權實測（直接呼叫隱藏 `tools/call` 被拒、Lease 過期舊 Maker 遲交被 Fencing Token 拒絕、雙審查競跑與 SHA 漂移即時標記 `STALE`）。
+  - 在 Windows 非 OneDrive 本機目錄通過併發壓力測試。
+  - 以真實小型專案完整跑通 1 次「開單 → 領單 → 實作 → 唯讀沙箱 FAIL 退件 → 重工 → PASS → PM 放行 → Wiki 草稿核准寫回」閉環。
 
 ---
 
@@ -56,8 +58,8 @@
      - 認領工單時可自動建立隔離的 `git worktree` 與專屬分支，支援 Maker 與 Reviewer 同時在不同 worktree 作業互不干擾。
      - 提供 `workbench doctor` 指令偵測並清理逾時 Lease 與孤兒 worktree。
 - **完成定義（DoD）**：
-  - 能在同一個本機 Repo 中，同時開啟兩個獨立工作流（例如 Maker 開發下一個工單、Reviewer 唯讀審查上一個工單）零衝突完成。
-  - Stage-Gate 00–07 證據與 SQLite `reviews` / `task_events` 狀態完全一致。
+  - 能在同一個本機 Repo 中，同時開啟兩個獨立工作流（例如 Maker 開發下一個工單、Reviewer 唯讀審查上一個工單）隔離運作。
+  - Stage-Gate 00–07 證據與 SQLite `reviews` / `task_events` 狀態一致，且明確遵守 [04-threat-model.md](04-threat-model.md) 的 SSOT 分工。
 
 ---
 
@@ -80,5 +82,5 @@
 | 風險項目 | 影響 | 緩解策略 |
 | :--- | :--- | :--- |
 | 各家本機 Agent 的 MCP 實作差異（stdio vs Streamable HTTP、工具清單快取） | 角色切換或動態工具列表更新不如預期 | Phase 1 優先針對常用本機 Agent（如 Antigravity / Codex CLI）建立標準連線設定範本，並以不同設定檔對應固定角色。 |
-| Windows 下 SQLite 併發與檔案鎖定 | 多進程同時寫入時報 `SQLITE_BUSY` | 強制啟用 WAL 模式 + `busy_timeout`，並透過單一本地 Core 服務集中寫入。 |
+| Windows 下 OneDrive 同步鎖檔、長路徑／空白路徑與 SQLite 併發 | `-wal`/`-shm` 損毀、`SQLITE_BUSY` 或 worktree 檔案占用失敗 | SQLite 與 Runner 工作目錄強制放於非同步本機目錄（如 `%LOCALAPPDATA%\local-ai-factory\`）；啟用 WAL + `busy_timeout` + 原子條件更新，並將 Windows 列為正式實測平台。 |
 | 半自動喚醒造成無限退件迴圈 | 燒光 API / 訂閱額度 | Phase 3 若啟用自動喚醒，強制設定單張工單最大自動重工次數（例如 `max_retries = 2`），超過即觸發人類斷路器暫停。 |

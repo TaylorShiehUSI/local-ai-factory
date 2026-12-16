@@ -5,8 +5,8 @@
 > **不是讓六個 AI 在聊天室裡搶話，而是用製造業系統思維，在本機營運一座「有記憶、有工單、有獨立品管、有版本封條」的軟體自動化廠房。**
 
 > [!NOTE]
-> **Status: RFC / Architecture Proposal (徵求社群回饋階段)**  
-> 本專案目前處於 **Docs-First / RFC 公開審查階段**（尚未進入大規模程式碼實作）。歡迎透過 GitHub Issues / Discussions 對這份動機、PRD、架構設計與分階段路線提出批評與改進建議！
+> **Status: v0.2-rfc（已完成首輪獨立唯讀審閱，持續徵求社群回饋）**  
+> 本專案處於 **Docs-First / RFC 公開審查階段**。我們已先以本專案倡導的雙 AI 模式，透過唯讀 Codex CLI 完成了 [首輪獨立技術審閱](docs/reviews/01-codex-rfc-review.md) 並將 P0 修正整合為 `v0.2-rfc`（補齊威脅模型、Fencing Token、即時 SHA 驗算與非同步本機 DB 規範）。歡迎透過 GitHub Issues / Discussions 繼續提出批評與改進建議！
 
 ---
 
@@ -64,9 +64,9 @@
 
 - **借鏡 Cairn**：跨 Agent 共用記憶、MCP 存取與來源追溯（Source Receipt），但堅持 **Local-First + Obsidian Markdown**，不將知識強制託管上雲。
 - **借鏡 Beads**：結構化工單、前置相依（`depends_on`）與 **「指標交接（Pointer-instead-of-Payload）」**，避免 Markdown 失智症與 Token 爆炸。
-- **借鏡 Open-Orchestrator / AgentsRoom**：預留 **Git Worktree** 隔離欄位，支援未來多 Agent 平行施工零衝突。
-- **借鏡 MCP Gateway 最佳實踐**：在 `tools/list` 階段即依角色隱藏無權限工具（Deny-by-Default），並加上 **RBAC + TBAC（任務級鎖定）** 防呆插頭。
-- **核心差異化（護城河）**：強制 **Maker / Read-Only Reviewer 分離**、**Out-of-Worktree Root of Trust**、以及 **PASS 嚴格綁定 Commit SHA（改動一行即自動作廢重審）**。
+- **借鏡 Open-Orchestrator / AgentsRoom**：預留 **Git Worktree** 隔離欄位，支援未來多 Agent 平行施工降低衝突。
+- **借鏡 MCP Gateway 最佳實踐**：在 `tools/list` 階段依角色過濾工具（UX 防誤用），並在**每次 `tools/call` 於伺服端強制驗證 RBAC + TBAC（含 Lease Fencing）**。
+- **核心差異化（護城河）**：強制 **Maker / Read-Only Reviewer 分離**（由 CLI Read-Only Sandbox + Out-of-Worktree Root of Trust 共同落實）、以及 **PASS 嚴格綁定乾淨工作樹之 Commit SHA（各放行點即時重查，SHA 變動即失效重審）**。
 
 ![品管關卡嚴格隔離實作與審查](docs/assets/comic-qc-sha-gate.jpg)
 
@@ -78,7 +78,9 @@
 | :--- | :--- | :---: |
 | **[01-prd.md](docs/01-prd.md)** | 動機、使用者故事、核心功能需求、**Non-Goals（刻意不做什麼）**、三條治理紅線 | 5 分鐘 |
 | **[02-architecture.md](docs/02-architecture.md)** | 現況（As-Is）既有模組整合、可擴充四層架構（To-Be）、RBAC/TBAC 矩陣、5 張 SQLite 核心表與 MCP 介面 | 8 分鐘 |
-| **[03-roadmap.md](docs/03-roadmap.md)** | Phase 0–3 漸進落地路線圖、每階段驗收標準（DoD）與風險控管 | 4 分鐘 |
+| **[03-roadmap.md](docs/03-roadmap.md)** | Phase 0–3 漸進落地路線圖、每階段驗收標準（DoD）與 Windows/Client 風險控管 | 4 分鐘 |
+| **[04-threat-model.md](docs/04-threat-model.md)** | **威脅模型與信任邊界**：誠實界定防什麼／不防什麼、四條信任邊界與 SSOT 分工 | 5 分鐘 |
+| **[reviews/01-codex-rfc-review.md](docs/reviews/01-codex-rfc-review.md)** | **雙 AI 審閱實例**：Codex CLI（`read-only` 沙箱）對 `v0.1-rfc` 的獨立技術審閱紀錄 | 4 分鐘 |
 
 ---
 
