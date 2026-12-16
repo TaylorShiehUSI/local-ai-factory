@@ -1,0 +1,95 @@
+# Local AI Factory (`local-ai-factory`)
+
+> **Local-first governed multi-agent software workbench integrating shared Wiki knowledge, MCP RBAC/TBAC, and Stage-Gate verification.**
+>
+> **不是讓六個 AI 在聊天室裡搶話，而是用製造業系統思維，在本機營運一座「有記憶、有工單、有獨立品管、有版本封條」的軟體自動化廠房。**
+
+> [!NOTE]
+> **Status: RFC / Architecture Proposal (徵求社群回饋階段)**  
+> 本專案目前處於 **Docs-First / RFC 公開審查階段**（尚未進入大規模程式碼實作）。歡迎透過 GitHub Issues / Discussions 對這份動機、PRD、架構設計與分階段路線提出批評與改進建議！
+
+---
+
+## English Summary
+
+**Local AI Factory** is an open architecture proposal for a **local-first, governed multi-agent engineering workbench**. Instead of trapping project context inside ephemeral chat windows or letting multiple AI agents overwrite each other's code, it decouples five core organizational assets:
+
+1. **Knowledge** (Local Obsidian / Markdown LLM Wiki — read via MCP, updated only via human-reviewed diff proposals)
+2. **Instructions** (Layered `AGENTS.md` SOPs injected automatically upon task claim)
+3. **Tasks & State** (Local SQLite WAL Task Registry with dependencies, leases, and append-only audit events)
+4. **Artifacts & Evidence** (Git branches/worktrees and commit SHA verification)
+5. **Decisions & Approval** (Independent read-only QC Reviewer + Stage-Gate PASS strictly bound to Commit SHA + Human PM final release)
+
+---
+
+## 為什麼要做這件事？（動機與痛點）
+
+當我們開始同時使用多個 AI 工具（例如 ChatGPT 做規劃、Antigravity / Claude Code 做實作、Codex CLI 做審查）來完成真實專案時，很快會遇到四個結構性瓶頸：
+
+1. **對話視窗失憶**：每次開新分頁或換工具，人類都要重新複製貼上專案背景、規格與目前進度。
+2. **多 AI 協作失控**：把多個 AI 塞進同一個聊天室或同一個工作目錄，只會造成搶話、互蓋程式碼、無人負責驗收。
+3. **軟約束不可靠**：只靠 Prompt / `AGENTS.md` 口頭拜託 AI「不要改別人的碼、不要自己核准合併」，在長對話下仍會失效。
+4. **做完專案沒留下組織記憶**：每次踩坑與修正經驗散落在對話紀錄裡，下一個專案重踩一樣的坑。
+
+**核心解方：把 AI 的「執行能力」與系統的「知識、任務、治理狀態」徹底分離。**
+
+> **AI 可以換，工具可以換，但共同的知識、工單狀態與品質紅線不必跟著換。**
+
+---
+
+## 製造業系統思維對映
+
+我們借鏡成熟的製造業管理架構，將其遷移到 Multi-Agent 開發工作台：
+
+| 傳統製造業管理 | Local AI Factory 對應元件 | 解決的核心問題 |
+| :--- | :--- | :--- |
+| 知識管理系統（KM） | **Local LLM Wiki（Obsidian Markdown）** | 大家知道什麼？（組織記憶） |
+| 標準作業程序（SOP） | **分層 `AGENTS.md`** | 大家應該怎麼做？（行為規範） |
+| MES 工單系統 | **SQLite Task Registry + Leases** | 大家現在正在做什麼？（工作協作） |
+| 生產人員（作業員） | **Maker Agent**（透過 Maker MCP 插頭） | 認領工單、撰寫程式與測試 |
+| 獨立品管（QC） | **Reviewer Agent**（唯讀 Sandbox + Reviewer MCP） | 獨立稽核，無法竄改 Maker 程式碼 |
+| 版本封條 / 批次號 | **Git Commit SHA** | 嚴格鎖定受審版本 |
+| 品質放行 | **Stage-Gate PASS + Human PM 斷路器** | 確認符合要求才准許合併與回寫知識 |
+| 系統標準介面 | **Role-Scoped MCP Server** | 統一工具插頭，不綁定單一模型或工具 |
+
+---
+
+## 架構一覽
+
+![本機多 AI 協作架構：四層技術拓撲](docs/assets/architecture-4-layer.jpg)
+
+### 與既有開源專案（Cairn / Beads / Open-Orchestrator）的關係
+
+本架構參考了近期社群幾個優秀實踐，但補上了企業級工程最缺的「**獨立品管與版本治理**」：
+
+- **借鏡 Cairn**：跨 Agent 共用記憶、MCP 存取與來源追溯（Source Receipt），但堅持 **Local-First + Obsidian Markdown**，不將知識強制託管上雲。
+- **借鏡 Beads**：結構化工單、前置相依（`depends_on`）與 **「指標交接（Pointer-instead-of-Payload）」**，避免 Markdown 失智症與 Token 爆炸。
+- **借鏡 Open-Orchestrator / AgentsRoom**：預留 **Git Worktree** 隔離欄位，支援未來多 Agent 平行施工零衝突。
+- **借鏡 MCP Gateway 最佳實踐**：在 `tools/list` 階段即依角色隱藏無權限工具（Deny-by-Default），並加上 **RBAC + TBAC（任務級鎖定）** 防呆插頭。
+- **核心差異化（護城河）**：強制 **Maker / Read-Only Reviewer 分離**、**Out-of-Worktree Root of Trust**、以及 **PASS 嚴格綁定 Commit SHA（改動一行即自動作廢重審）**。
+
+![品管關卡嚴格隔離實作與審查](docs/assets/comic-qc-sha-gate.jpg)
+
+---
+
+## 文件導覽
+
+| 文件 | 內容重點 | 建議閱讀時間 |
+| :--- | :--- | :---: |
+| **[01-prd.md](docs/01-prd.md)** | 動機、使用者故事、核心功能需求、**Non-Goals（刻意不做什麼）**、三條治理紅線 | 5 分鐘 |
+| **[02-architecture.md](docs/02-architecture.md)** | 現況（As-Is）既有模組整合、可擴充四層架構（To-Be）、RBAC/TBAC 矩陣、5 張 SQLite 核心表與 MCP 介面 | 8 分鐘 |
+| **[03-roadmap.md](docs/03-roadmap.md)** | Phase 0–3 漸進落地路線圖、每階段驗收標準（DoD）與風險控管 | 4 分鐘 |
+
+---
+
+## 徵求社群回饋（Open Questions）
+
+在我們正式進入 Phase 1 實作前，特別想聽聽大家對以下幾個設計抉擇的實戰意見：
+
+1. **狀態儲存選擇**：單機多 Agent 工單狀態，大家更偏好 **SQLite（WAL 模式）** 還是像 Beads 的 **Git-backed JSONL**？在跨工具併發與除錯上各自有哪些痛點？
+2. **RBAC + TBAC 的落點**：針對個人／小團隊本機工作台，把 Role-Scoped `tools/list` 過濾與 Lease 檢查直接做在**單體 MCP Server 內**，還是拆成獨立 **MCP Gateway** 比較合理？
+3. **Windows 原生環境實戰**：在 Windows（PowerShell）下同時操作 `git worktree`、SQLite WAL 與多個 MCP `stdio` / `Streamable HTTP` 連線，有沒有大家踩過的雷？
+4. **交接節奏（Pull vs. Push）**：第一版先走「人類控制節奏、Agent 主動領單（Pull）」，還是「Maker 提交後自動觸發唯讀 Reviewer CLI（半自動 Push）」會更實用？
+5. **知識回寫機制**：透過 `wiki_propose` 產出 Diff 草稿、強制人類核准後才寫回 Obsidian，這個斷路器會不會在日常開發中造成過高摩擦？有沒有更順手的粒度設計？
+
+歡迎直接開 Issue 或在 Discussions 留言指教！
