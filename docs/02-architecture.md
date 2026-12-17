@@ -1,7 +1,7 @@
 # 02 — 可擴充架構設計（Architecture RFC）：Local AI Factory
 
-> **版本**：v0.2-rfc（已整合 [Codex 獨立審閱](reviews/01-codex-rfc-review.md) P0 修正；信任邊界詳見 [04-threat-model.md](04-threat-model.md)）  
-> **架構風格**：Local-First **模組化單體（Modular Monolith）** ＋ **Adapter 可插拔介面** ＋ **Event-Driven 擴充預留**  
+> **版本**：v0.3-rfc（整合 [Codex 獨立審閱](reviews/01-codex-rfc-review.md) P0 修正，並升級為六大功能層六角微核心；詳見 [04-threat-model.md](04-threat-model.md) 與 [05-modular-build-vs-reuse.md](05-modular-build-vs-reuse.md)）  
+> **架構風格**：Local-First **六角微核心（Hexagonal Microkernel / Ports & Adapters）** ＋ **事件流觀察者外掛（Event-Stream Plugins）** ＋ **可替換執行座艙（如 Orca）**  
 > **設計哲學**：先用單一進程把核心跑穩，但從第一天就把「角色防呆、事件流、多專案、Worktree 隔離」的骨架立對，避免未來演進時推倒重來。
 
 ---
