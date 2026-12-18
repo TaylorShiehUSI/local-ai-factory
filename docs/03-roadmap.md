@@ -7,10 +7,13 @@
 
 ## 階段總覽
 
+![Local AI Factory：六步防呆接力閉環與務實落地節奏](assets/six-step-relay-roadmap.jpg)
+
 | 階段 | 名稱 | 核心目標 | 交接模式 | 可行性 |
 | :--- | :--- | :--- | :--- | :---: |
-| **Phase 0** | 既有基礎與 RFC 公開審查 | 盤點既有模組、公開 PRD / 架構設計收集社群意見、鎖定 V1 邊界 | — | 已完成 / 進行中 |
-| **Phase 1** | Core Kernel + 防呆 MCP + 輕量閉環 | 打通 SQLite 5 表、Role-Scoped MCP（RBAC+TBAC）、Obsidian Wiki Adapter 與單專案人工 Pull 閉環 | Pull（人控節奏） | 高 |
+| **Phase 0** | 既有基礎與 RFC 公開審查 | 盤點既有模組、公開 PRD / 架構設計收集社群意見、鎖定 V1 邊界 | — | 已完成 |
+| **Phase 0.5** | **零程式碼試跑驗證（現在建議）** | 直接用 **Orca（`agy` × `codex -s read-only`）＋ 既有 Stage-Gate Runner ＋ 既有 Obsidian Wiki** 實戰跑 2–3 個真實任務，確認真實痛點再開工 | Pull（零開發試跑） | 極高 |
+| **Phase 1** | Core Kernel + 防呆 MCP + 輕量閉環 | 打通 SQLite 5 表、Role-Scoped MCP（RBAC+TBAC）、Obsidian Wiki Adapter 與單專案人工 Pull 閉環（自建約 1,500 行 TS） | Pull（人控節奏） | 高 |
 | **Phase 2** | Stage-Gate 信任根合體 + Worktree 隔離 | 透過 Adapter 掛接既有 Out-of-Worktree Stage-Gate 00–07、實作 `git worktree` 自動隔離與清理 | Pull / 單向輔助 | 中高 |
 | **Phase 3** | PM 產線看板 + 選擇性事件自動化 | 複用既有 React/Vite + Express SSE 模式做出多專案看板、Wiki Diff 一鍵核准、選配自動喚醒唯讀審查與 Tunnel | 半自動 Push（保留人類斷路器） | 需實測驗證 |
 

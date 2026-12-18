@@ -8,6 +8,8 @@
 
 ## 1. 六大功能分層總覽（Functional Layers）
 
+![Local AI Factory：六大功能層與開源分工全貌](assets/six-layers-build-vs-reuse.jpg)
+
 ```text
 ┌────────────────────────────────────────────────────────────────────────────┐
 │ Layer 1：人類決策與監控層（Human Control Layer）                              │

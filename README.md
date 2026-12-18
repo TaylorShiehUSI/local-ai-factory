@@ -54,9 +54,18 @@
 
 ---
 
-## 架構一覽
+## 架構與接力一覽
+
+![Local AI Factory：六大功能層與開源分工全貌](docs/assets/six-layers-build-vs-reuse.jpg)
+
+![Local AI Factory：六步防呆接力閉環與務實落地節奏](docs/assets/six-step-relay-roadmap.jpg)
+
+<details>
+<summary>展開檢視早期四層技術拓撲原圖</summary>
 
 ![本機多 AI 協作架構：四層技術拓撲](docs/assets/architecture-4-layer.jpg)
+
+</details>
 
 ### 與既有開源專案（Orca / Cairn / Beads / Open-Orchestrator）的關係
 
