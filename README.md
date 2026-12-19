@@ -5,8 +5,13 @@
 > **不是讓六個 AI 在聊天室裡搶話，而是用製造業系統思維，在本機營運一座「有記憶、有工單、有獨立品管、有版本封條」的軟體自動化廠房。**
 
 > [!NOTE]
-> **Status: v0.4-rfc（六大功能層微核心 ＋ 本機主權×雲端外勤全場景混血藍圖，持續徵求社群回饋）**  
-> 本專案處於 **Docs-First / RFC 公開審查階段**。我們已完成 [Codex 獨立唯讀審閱](docs/reviews/01-codex-rfc-review.md) 吸收 P0 修正、定版 **六角微核心與開源借用分工（Orca / MCP SDK）**，並在 `v0.4-rfc` 進一步補充 **[全場景混血架構與六大實戰案例](docs/06-multi-scenario-blueprint.md)**（涵蓋軟體開發、多 AI 腦力激盪、GAS 報名對帳、一般／機敏事務，以及 LINE × Muse 雙代理訂機票案例）。歡迎透過 GitHub Issues / Discussions 提出批評與改進建議！
+> **Status: v0.4-rfc（Phase 0.5 零程式碼實戰驗證 ✅ 已通關，持續徵求社群回饋）**  
+> 本專案已完成 [Codex 獨立唯讀審閱](docs/reviews/01-codex-rfc-review.md) 吸收 P0 修正、定版六角微核心與 [六大實戰場景藍圖](docs/06-multi-scenario-blueprint.md)，並已在 Windows 上以真實專案跑通 **Phase 0.5（Orca × Antigravity × 唯讀 Codex 本機 Worktree 閉環）**。歡迎透過 GitHub Issues / Discussions 提出批評與改進建議！
+
+### 配套實戰 Repo（三部曲互連）
+- **起手式練習範本**：[orca-dual-agent-quickstart](https://github.com/TaylorShiehUSI/orca-dual-agent-quickstart) — 5 分鐘在 Windows 上用 Orca + Git Worktree 跑通雙 Agent 並排開發與 PR 閉環。
+- **本機閉環實戰手冊**：[dual-ai-worktree-loop-playbook](https://github.com/TaylorShiehUSI/dual-ai-worktree-loop-playbook) — 5 步驟雙 AI 本機閉環方法論、流程圖、真實專案演練復盤與 Windows PowerShell 呼叫 `codex -s read-only` 避坑速查。
+- **架構與治理藍圖（本 Repo）**：[local-ai-factory](https://github.com/TaylorShiehUSI/local-ai-factory) — 將上述實戰收斂為可重複使用的六大功能層治理微核心與組織記憶系統。
 
 ---
 

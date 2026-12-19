@@ -12,7 +12,7 @@
 | 階段 | 名稱 | 核心目標 | 交接模式 | 可行性 |
 | :--- | :--- | :--- | :--- | :---: |
 | **Phase 0** | 既有基礎與 RFC 公開審查 | 盤點既有模組、公開 PRD / 架構設計收集社群意見、鎖定 V1 邊界 | — | 已完成 |
-| **Phase 0.5** | **零程式碼試跑驗證（現在建議）** | 直接用 **Orca（`agy` × `codex -s read-only`）＋ 既有 Stage-Gate Runner ＋ 既有 Obsidian Wiki** 實戰跑 2–3 個真實任務，確認真實痛點再開工 | Pull（零開發試跑） | 極高 |
+| **Phase 0.5** | **零程式碼試跑驗證（✅ 已完成）** | 已在 Windows 非 OneDrive 目錄以真實專案跑通 **Orca（`agy` × `codex -s read-only`）本機 Worktree 閉環**並取得 `VERDICT: PASS`，同步發布 [quickstart](https://github.com/TaylorShiehUSI/orca-dual-agent-quickstart) 與 [playbook](https://github.com/TaylorShiehUSI/dual-ai-worktree-loop-playbook) | Pull（零開發實戰通關） | ✅ 已驗證 |
 | **Phase 1** | Core Kernel + 防呆 MCP + 輕量閉環 | 打通 SQLite 5 表、Role-Scoped MCP（RBAC+TBAC）、Obsidian Wiki Adapter 與單專案人工 Pull 閉環（自建約 1,500 行 TS） | Pull（人控節奏） | 高 |
 | **Phase 2** | Stage-Gate 信任根合體 + Worktree 隔離 | 透過 Adapter 掛接既有 Out-of-Worktree Stage-Gate 00–07、實作 `git worktree` 自動隔離與清理 | Pull / 單向輔助 | 中高 |
 | **Phase 3** | PM 產線看板 + 選擇性事件自動化 | 複用既有 React/Vite + Express SSE 模式做出多專案看板、Wiki Diff 一鍵核准、選配自動喚醒唯讀審查與 Tunnel | 半自動 Push（保留人類斷路器） | 需實測驗證 |
@@ -31,6 +31,18 @@
   - 社群開放討論（GitHub Issues / Discussions）
 - **完成定義（DoD）**：
   - 針對 Open Questions 收斂技術抉擇（SQLite vs JSONL、單體 MCP vs Gateway、Windows 實務細節），鎖定 Phase 1 規格。
+
+---
+
+## Phase 0.5：零程式碼實戰驗證（✅ 已完成）
+
+- **已驗證成果**：
+  - **起手式驗證**：[orca-dual-agent-quickstart](https://github.com/TaylorShiehUSI/orca-dual-agent-quickstart) — 驗證 Windows 非 OneDrive 目錄建立 Worktree、Orca 掛載雙 Agent、逐行 Diff、Push / PR / Merge 與清理全流程。
+  - **真實專案閉環與方法論**：[dual-ai-worktree-loop-playbook](https://github.com/TaylorShiehUSI/dual-ai-worktree-loop-playbook) — 以真實專案在獨立 Worktree 完成前端防呆與測試補齊（`11/11` 全過），經 `codex exec -s read-only --ephemeral` 獨立審查取得 `VERDICT: PASS`，並由人類在 Orca 儀表板檢視 Diff 做最終放行決策。
+- **實測關鍵收穫（直接納入 Phase 1 規格）**：
+  1. **Orca 零耦合成立**：即使 `orca` CLI 不在 `PATH`，標準 `git worktree` 仍會即時同步顯示於 Orca 桌面 UI（含未推送筆數、行數變動與逐行 Diff），人類握有最終發布與建 PR 權限。
+  2. **Windows PowerShell 呼叫 `codex -s read-only` 避坑**：須採 stdin pipe（`$prompt | codex -c 'mcp_servers={}' -c 'notify=[]' exec -s read-only --ephemeral -C <worktree> -`）並對 `{}` / `[]` 加單引號。
+  3. **外層 Evidence-Packer ＋ 內層唯讀審查模式**：Windows `read-only` sandbox 下 Codex 啟動子行程可能受限；實務上維持 `-s read-only` 不降權，改由外層受信任腳本先擷取乾淨工作樹狀態、精確 SHA、`git show` 逐字 Diff 與測試輸出餵入審查，既避開 OS 沙箱限制，也直接落實三節點即時 SHA 驗證。
 
 ---
 
