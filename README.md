@@ -5,8 +5,8 @@
 > **不是讓六個 AI 在聊天室裡搶話，而是用製造業系統思維，在本機營運一座「有記憶、有工單、有獨立品管、有版本封條」的軟體自動化廠房。**
 
 > [!NOTE]
-> **Status: v0.3-rfc（六大功能層微核心架構 ＋ 開源借用／自建分工定版，持續徵求社群回饋）**  
-> 本專案處於 **Docs-First / RFC 公開審查階段**。我們已完成 [Codex 獨立唯讀審閱](docs/reviews/01-codex-rfc-review.md) 並吸收 P0 修正，進一步在 `v0.3-rfc` 定版 **六角微核心（Hexagonal Microkernel）＋ 事件流外掛** 與 **開源借用（如 Orca、MCP SDK）vs. 核心自建分工**（詳見 [05-modular-build-vs-reuse.md](docs/05-modular-build-vs-reuse.md)）。歡迎透過 GitHub Issues / Discussions 提出批評與改進建議！
+> **Status: v0.4-rfc（六大功能層微核心 ＋ 本機主權×雲端外勤全場景混血藍圖，持續徵求社群回饋）**  
+> 本專案處於 **Docs-First / RFC 公開審查階段**。我們已完成 [Codex 獨立唯讀審閱](docs/reviews/01-codex-rfc-review.md) 吸收 P0 修正、定版 **六角微核心與開源借用分工（Orca / MCP SDK）**，並在 `v0.4-rfc` 進一步補充 **[全場景混血架構與六大實戰案例](docs/06-multi-scenario-blueprint.md)**（涵蓋軟體開發、多 AI 腦力激盪、GAS 報名對帳、一般／機敏事務，以及 LINE × Muse 雙代理訂機票案例）。歡迎透過 GitHub Issues / Discussions 提出批評與改進建議！
 
 ---
 
@@ -60,6 +60,8 @@
 
 ![Local AI Factory：六步防呆接力閉環與務實落地節奏](docs/assets/six-step-relay-roadmap.jpg)
 
+![Local AI Factory：全場景混血架構與六大實戰分流](docs/assets/multi-scenario-hybrid-blueprint.jpg)
+
 <details>
 <summary>展開檢視早期四層技術拓撲原圖</summary>
 
@@ -91,6 +93,7 @@
 | **[03-roadmap.md](docs/03-roadmap.md)** | Phase 0–3 漸進落地路線圖、每階段驗收標準（DoD）與 Windows/Client 風險控管 | 4 分鐘 |
 | **[04-threat-model.md](docs/04-threat-model.md)** | **威脅模型與信任邊界**：誠實界定防什麼／不防什麼、四條信任邊界與 SSOT 分工 | 5 分鐘 |
 | **[05-modular-build-vs-reuse.md](docs/05-modular-build-vs-reuse.md)** | **六大功能層與開源借用／自建分工**：六角微核心、Orca 互補定位與 Phase 1 精簡自寫範圍（~1,500 行 TS） | 5 分鐘 |
+| **[06-multi-scenario-blueprint.md](docs/06-multi-scenario-blueprint.md)** | **全場景混血架構與六大實戰案例**：三通道分流（本機 / GAS Pull / 雲端外勤）、三段式煞車與 LINE × Muse 雙代理訂機票案例 | 5 分鐘 |
 | **[reviews/01-codex-rfc-review.md](docs/reviews/01-codex-rfc-review.md)** | **雙 AI 審閱實例**：Codex CLI（`read-only` 沙箱）對 `v0.1-rfc` 的獨立技術審閱紀錄 | 4 分鐘 |
 
 ---
