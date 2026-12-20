@@ -1,5 +1,7 @@
 # Local AI Factory (`local-ai-factory`) — AI Factory Core
 
+![Local AI Factory｜打造自己的 AI 工廠：管理 AI 勞動力的生產管理系統](docs/assets/hero-factory-overview.jpg)
+
 > **📚 AI Factory 開源系列導覽**  
 > [Series 00｜多鏡頭腦力激盪](https://github.com/TaylorShiehUSI/ai-factory-multi-lens-brainstorm) → [Series 01｜5 分鐘雙 Agent 起手式](https://github.com/TaylorShiehUSI/orca-dual-agent-quickstart) → [Series 02｜軟體開發閉環手冊](https://github.com/TaylorShiehUSI/dual-ai-worktree-loop-playbook) → [Series 03｜LINE + GAS + Muse 生活實戰](https://github.com/TaylorShiehUSI/ai-factory-line-orca-thsr) → [Series 04｜純本機唯讀複核工具](https://github.com/TaylorShiehUSI/ai-factory-local-reviewer) → **📍 本篇：Core｜總架構與治理藍圖**  
 > **目前位置**：`Core`（總架構藍圖、六大功能層微核心與威脅模型）｜**新手建議起點**：[Series 00（零程式碼）](https://github.com/TaylorShiehUSI/ai-factory-multi-lens-brainstorm) 或 [Series 01（5 分鐘寫碼沙盒）](https://github.com/TaylorShiehUSI/orca-dual-agent-quickstart)
