@@ -5,10 +5,11 @@
 > **不是讓六個 AI 在聊天室裡搶話，而是用製造業系統思維，在本機營運一座「有記憶、有工單、有獨立品管、有版本封條」的軟體自動化廠房。**
 
 > [!NOTE]
-> **Status: v0.4-rfc（Phase 0.5 與 階段 A Step 1–3 實戰驗證 ✅ 已通關，持續徵求社群回饋）**  
-> 本專案已完成 [Codex 獨立唯讀審閱](docs/reviews/01-codex-rfc-review.md) 吸收 P0 修正、定版六角微核心與 [全場景混血藍圖](docs/06-multi-scenario-blueprint.md)，並已在 Windows 上陸續跑通 **軟體開發本機 Worktree 閉環**、**第三方外掛唯讀資安體檢**、**`Orca ↔ Muse (MCP)` 隔離打通** 與 **高鐵查票統一管線（LINE + GAS Pull + T-EX 斷路器）**。歡迎透過 GitHub Issues / Discussions 提出批評與改進建議！
+> **Status: v0.4-rfc（Phase 0.5 ＋ 階段 A 全 4 步實戰驗證 ✅ 100% 通關，4/5 場景已實證）**  
+> 本專案已完成 [Codex 獨立唯讀審閱](docs/reviews/01-codex-rfc-review.md)、定版六角微核心與 [全場景混血藍圖](docs/06-multi-scenario-blueprint.md)，並已在 Windows 上實戰跑通 **多視角腦力激盪賽馬（Series 00）**、**雙 AI 軟體開發 Worktree 閉環**、**第三方外掛唯讀資安體檢 ＋ `Orca ↔ Muse (MCP)`**、**高鐵查票統一管線（LINE + GAS Pull + T-EX 斷路器）** 與 **本機 Obsidian Wiki 單向 Append-Only 沉澱**。歡迎透過 GitHub Issues / Discussions 提出批評與改進建議！
 
-### 配套實戰 Repo（四部曲互連）
+### 配套實戰 Repo（五部曲互連）
+- **Series 00｜零程式碼入門（腦力激盪）**：[ai-factory-multi-lens-brainstorm](https://github.com/TaylorShiehUSI/ai-factory-multi-lens-brainstorm) — 15 分鐘三線隔離盲測賽馬（發散 / 唯讀 Codex 毒舌評論 / 落地工程師），附 `AGENTS.md` 60 秒 AI 面試法與 `DECISION.md` 實例。
 - **起手式練習範本**：[orca-dual-agent-quickstart](https://github.com/TaylorShiehUSI/orca-dual-agent-quickstart) — 5 分鐘在 Windows 上用 Orca + Git Worktree 跑通雙 Agent 並排開發與 PR 閉環。
 - **軟體開發閉環手冊**：[dual-ai-worktree-loop-playbook](https://github.com/TaylorShiehUSI/dual-ai-worktree-loop-playbook) — 5 步驟雙 AI 本機閉環方法論、流程圖、真實專案演練復盤與 Windows PowerShell 呼叫 `codex -s read-only` 避坑速查。
 - **生活交易實戰範本**：[ai-factory-line-orca-thsr](https://github.com/TaylorShiehUSI/ai-factory-line-orca-thsr) — 首個生活實戰案例，跑通 `LINE → GAS/Sheet 私有佇列（本機 Pull 免開孔）→ 台灣高鐵時刻表推薦 → T-EX App 手動取票斷路器`，並附帶 `Orca ↔ Muse (MCP)` 外掛唯讀資安體檢與獨立 Chrome Profile 隔離實證。
