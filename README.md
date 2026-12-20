@@ -1,19 +1,32 @@
-# Local AI Factory (`local-ai-factory`)
+# Local AI Factory (`local-ai-factory`) — AI Factory Core
+
+> **📚 AI Factory 開源系列導覽**  
+> [Series 00｜多鏡頭腦力激盪](https://github.com/TaylorShiehUSI/ai-factory-multi-lens-brainstorm) → [Series 01｜5 分鐘雙 Agent 起手式](https://github.com/TaylorShiehUSI/orca-dual-agent-quickstart) → [Series 02｜軟體開發閉環手冊](https://github.com/TaylorShiehUSI/dual-ai-worktree-loop-playbook) → [Series 03｜LINE + GAS + Muse 生活實戰](https://github.com/TaylorShiehUSI/ai-factory-line-orca-thsr) → **📍 本篇：Core｜總架構與治理藍圖**  
+> **目前位置**：`Core`（總架構藍圖、六大功能層微核心與威脅模型）｜**新手建議起點**：[Series 00（零程式碼）](https://github.com/TaylorShiehUSI/ai-factory-multi-lens-brainstorm) 或 [Series 01（5 分鐘寫碼沙盒）](https://github.com/TaylorShiehUSI/orca-dual-agent-quickstart)
 
 > **Local-first governed multi-agent software workbench integrating shared Wiki knowledge, MCP RBAC/TBAC, and Stage-Gate verification.**
 >
 > **不是讓六個 AI 在聊天室裡搶話，而是用製造業系統思維，在本機營運一座「有記憶、有工單、有獨立品管、有版本封條」的軟體自動化廠房。**
 
 > [!NOTE]
-> **Status: v0.4-rfc（Phase 0.5 ＋ 階段 A 全 4 步實戰驗證 ✅ 100% 通關，4/5 場景已實證）**  
-> 本專案已完成 [Codex 獨立唯讀審閱](docs/reviews/01-codex-rfc-review.md)、定版六角微核心與 [全場景混血藍圖](docs/06-multi-scenario-blueprint.md)，並已在 Windows 上實戰跑通 **多視角腦力激盪賽馬（Series 00）**、**雙 AI 軟體開發 Worktree 閉環**、**第三方外掛唯讀資安體檢 ＋ `Orca ↔ Muse (MCP)`**、**高鐵查票統一管線（LINE + GAS Pull + T-EX 斷路器）** 與 **本機 Obsidian Wiki 單向 Append-Only 沉澱**。歡迎透過 GitHub Issues / Discussions 提出批評與改進建議！
+> **Status: v0.4-rfc（Phase 0.5 實戰驗證全數通關 ✅，4/6 場景已完成實機驗證）**  
+> 本專案已完成 [Codex 獨立唯讀審閱](docs/reviews/01-codex-rfc-review.md)、定版六角微核心與 [全場景混血藍圖（S1–S6）](docs/06-multi-scenario-blueprint.md)，並已在 Windows 上實戰跑通 **S1 軟體開發（雙 AI Worktree 閉環）**、**S2 多視角腦力激盪（Series 00）**、**S3 組織報名對帳（LINE + GAS Pull）**、**S6 生活交易實戰（高鐵快車道 × 無頭 Muse 研究 × 家庭群組 ＋ T-EX 斷路器）** 與 **本機 Obsidian Wiki 單向 Append-Only 沉澱**。歡迎透過 GitHub Issues / Discussions 提出批評與改進建議！
 
-### 配套實戰 Repo（五部曲互連）
-- **Series 00｜零程式碼入門（腦力激盪）**：[ai-factory-multi-lens-brainstorm](https://github.com/TaylorShiehUSI/ai-factory-multi-lens-brainstorm) — 15 分鐘三線隔離盲測賽馬（發散 / 唯讀 Codex 毒舌評論 / 落地工程師），附 `AGENTS.md` 60 秒 AI 面試法與 `DECISION.md` 實例。
-- **起手式練習範本**：[orca-dual-agent-quickstart](https://github.com/TaylorShiehUSI/orca-dual-agent-quickstart) — 5 分鐘在 Windows 上用 Orca + Git Worktree 跑通雙 Agent 並排開發與 PR 閉環。
-- **軟體開發閉環手冊**：[dual-ai-worktree-loop-playbook](https://github.com/TaylorShiehUSI/dual-ai-worktree-loop-playbook) — 5 步驟雙 AI 本機閉環方法論、流程圖、真實專案演練復盤與 Windows PowerShell 呼叫 `codex -s read-only` 避坑速查。
-- **生活交易實戰範本**：[ai-factory-line-orca-thsr](https://github.com/TaylorShiehUSI/ai-factory-line-orca-thsr) — 首個生活實戰案例，跑通 `LINE → GAS/Sheet 私有佇列（本機 Pull 免開孔）→ 台灣高鐵時刻表推薦 → T-EX App 手動取票斷路器`，並附帶 `Orca ↔ Muse (MCP)` 外掛唯讀資安體檢與獨立 Chrome Profile 隔離實證。
-- **架構與治理藍圖（本 Repo）**：[local-ai-factory](https://github.com/TaylorShiehUSI/local-ai-factory) — 將上述實戰收斂為可重複使用的六大功能層治理微核心與組織記憶系統。
+### 60 秒體驗：叫你正在用的 AI 來面試 AI Factory 全系列
+
+懶得先啃 7 份架構文件？直接把下面這段貼給你的 **Claude / Cursor / Antigravity / Codex**：
+
+```text
+請讀取這個 Repo 的 AGENTS.md，用 60 秒問我 3 個問題，
+幫我判斷我需不需要 AI Factory，並直接告訴我應該從 5 個 Repo 中的哪一站開始。
+```
+
+### AI Factory 開源系列總覽（Series 00 → Core）
+- **Series 00｜零程式碼入門（多視角腦力激盪｜場景 S2）**：[ai-factory-multi-lens-brainstorm](https://github.com/TaylorShiehUSI/ai-factory-multi-lens-brainstorm) — 15 分鐘三線隔離盲測賽馬（發散 / 唯讀 Codex 毒舌評論 / 落地工程師），附 `AGENTS.md` 60 秒 AI 面試法與 `DECISION.md` 實例。
+- **Series 01｜5 分鐘雙 Agent 起手式（動手沙盒｜場景 S1）**：[orca-dual-agent-quickstart](https://github.com/TaylorShiehUSI/orca-dual-agent-quickstart) — 附 `calc.py` 極簡練習包，5–10 分鐘在 Windows 上用 Orca + Git Worktree 跑通第一次 Maker × Checker（Reviewer）並排開發與 PR 閉環。
+- **Series 02｜軟體開發本機閉環手冊（工程規範｜場景 S1/S3）**：[dual-ai-worktree-loop-playbook](https://github.com/TaylorShiehUSI/dual-ai-worktree-loop-playbook) — 真實專案 5 步驟雙 AI 本機閉環方法論、Commit SHA 封條、演練復盤與 Windows PowerShell 呼叫 `codex -s read-only` 避坑速查。
+- **Series 03｜生活交易實戰範本（LINE + GAS Pull｜場景 S6）**：[ai-factory-line-orca-thsr](https://github.com/TaylorShiehUSI/ai-factory-line-orca-thsr) — 跑通 `LINE（私聊／家庭群組防洗版）→ GAS/Sheet 私有佇列（本機 Pull 免開孔）→ 雙路分流（高鐵快車道 ＋ 隔離無頭 Muse 研究）→ T-EX App 手動取票斷路器`，並附帶外掛唯讀資安體檢實證。
+- **Core｜總架構與治理藍圖（本 Repo）**：[local-ai-factory](https://github.com/TaylorShiehUSI/local-ai-factory) — 將上述實戰收斂為可重複使用的六大功能層治理微核心、六大場景藍圖（S1–S6）與組織記憶系統。
 
 ---
 
@@ -54,9 +67,9 @@
 | 標準作業程序（SOP） | **分層 `AGENTS.md`** | 大家應該怎麼做？（行為規範） |
 | MES 工單系統 | **SQLite Task Registry + Leases** | 大家現在正在做什麼？（工作協作） |
 | 生產人員（作業員） | **Maker Agent**（透過 Maker MCP 插頭） | 認領工單、撰寫程式與測試 |
-| 獨立品管（QC） | **Reviewer Agent**（唯讀 Sandbox + Reviewer MCP） | 獨立稽核，無法竄改 Maker 程式碼 |
+| 獨立品管（QC） | **Checker / Reviewer Agent**（唯讀 Sandbox + Reviewer MCP） | 獨立稽核，無法竄改 Maker 程式碼 |
 | 版本封條 / 批次號 | **Git Commit SHA** | 嚴格鎖定受審版本 |
-| 品質放行 | **Stage-Gate PASS + Human PM 斷路器** | 確認符合要求才准許合併與回寫知識 |
+| 品質放行 | **Stage-Gate PASS + Human Gatekeeper（Human PM）斷路器** | 確認符合要求才准許合併與回寫知識 |
 | 系統標準介面 | **Role-Scoped MCP Server** | 統一工具插頭，不綁定單一模型或工具 |
 
 ---

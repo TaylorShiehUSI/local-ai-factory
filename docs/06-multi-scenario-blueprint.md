@@ -57,16 +57,16 @@
 
 ---
 
-## 2. 六大場景實戰對應表
+## 2. 六大場景實戰對應表（統一編號 S1–S6）
 
 | 使用場景 | 入口通道（L0） | 執行方式（L2 / L6） | 治理煞車等級（L4） | 防呆與資料安全邊界 | 知識沉澱（L6） |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **1. 軟體開發** | **通道 A**（本機直連） | **Orca 產線**：`agy` (Maker) × `codex -s read-only` (Reviewer)；可透過 L6 `muse-mcp` 查公開文件 | **Level 2 硬紅線**<br>Stage-Gate ＋ 唯讀審查 ＋ 乾淨 HEAD/Tree SHA 放行 | 程式碼與 SQLite 100% 留本機（非 OneDrive），GitHub PR 放行；雲端代理不碰 Repo | 踩坑經驗經 `wiki_propose` 核准寫回 Obsidian |
-| **2. Brainstorming**<br>（多 AI 腦力激盪） | **通道 A**（本機直連） | **已實測驗證**（[ai-factory-multi-lens-brainstorm](https://github.com/TaylorShiehUSI/ai-factory-multi-lens-brainstorm)）：公開市調（Muse / 網路檢索）→ **Orca 智囊**：同份 `BRIEF.md` 開 3 Worktree **賽馬盲測** ＋ 角色卡（發散 / 唯讀 Codex 毒舌評論 / 落地） | **Level 1 輕煞車**<br>逐行 Diff 比較衝突，收斂 `DECISION.md`，Git 版控保留每輪思路 | 純 Markdown 留本機，徹底反從眾；可隨時回溯舊版點子 | 勝出方案與「淘汰原因」採單向 Append-Only 寫回 Obsidian Wiki（已實測打通） |
-| **3. 登山社對帳**<br>（LINE 報名付費） | **通道 B**<br>LINE → **GAS + Sheet** → 本機 Pull | 本機腳本對帳（選配 `agy` 處理模糊暱稱）；L0/L6 Muse 可背景盯公開入山／氣象公告 | **Level 1 輕煞車**<br>自動比對產表；異常或對外通知前私訊 PM 確認 | **不經第三方 AI 雲端、免開外網 Tunnel**；LINE 僅傳後五碼／序號，完整個資留本機，關機不漏單 | 邊界規則（如暱稱去空白）寫回 Wiki |
-| **4. 處理一般事務**<br>（摘要、翻譯、比價） | **通道 C**（Muse 雲端／Orca Cloud）或 **通道 B** | **Muse 當 L0 雲端秘書**（或 Orca 常駐 Bot）背景自動處理 | **Level 0 全自動**（草稿／個人整理）<br>**Level 1 輕煞車**（需對外發群組時） | 僅處理公開／低敏資訊；家裡電腦關機也能跑 | 常用模板存為 Skill 或個人筆記 |
-| **5. 處理機敏事務**<br>（公司文件、報價、財務） | **通道 A**（嚴格本機直連） | 本機隔離目錄 ＋ 雙 AI 唯讀交叉複核關鍵數字與條款 | **Level 2 硬紅線**<br>嚴禁自動外發、強制雙重複核＋人類核對 Diff 後人工送出 | **嚴禁經過任何第三方雲端 Webhook 或雲端 VM**；原檔與 SQLite 全鎖本機 | 僅提煉「脫敏後的通用原則／SOP」進 Wiki |
-| **6. 生活交易實戰**<br>（高鐵查票 / 訂機票） | **通道 B**<br>1 對 1 本人白名單 LINE 私訊 → GAS/Sheet（鎖 `POLL_SECRET` + `ALLOWED_USER_IDS`） | **已實測高鐵查票**（[ai-factory-line-orca-thsr](https://github.com/TaylorShiehUSI/ai-factory-line-orca-thsr)）：本機每 4 秒 Pull 查公開時刻表＋早鳥試算推 3 班；進階訂票採雙代理分離（`Muse 1` 無帳號比價 ≠ `Muse 2` 帶帳號填表） | **Level 2 硬紅線（交易版）**<br>高鐵由人類至 **T-EX App** 親自驗證碼與付款；機票核准綁定「方案編號 ＋ 價格上限」，漲價即 `STALE` 暫停 | 不經 Orca Cloud、免開外網 Tunnel、不觸碰驗證碼與信用卡；`Muse` 外掛強制先經唯讀 Codex 體檢並鎖定獨立乾淨 Chrome Profile | 常用站別／航空公司偏好與踩雷紀錄寫回個人 Wiki |
+| **S1. 軟體開發** | **通道 A**（本機直連） | **Orca 產線**：`agy` (Maker) × `codex -s read-only` (Checker / Reviewer)；可透過 L6 `muse-mcp` 查公開文件 | **Level 2 硬紅線**<br>Stage-Gate ＋ 唯讀審查 ＋ 乾淨 HEAD/Tree SHA 放行 | 程式碼與 SQLite 100% 留本機（非 OneDrive），GitHub PR 放行；雲端代理不碰 Repo | 踩坑經驗經 `wiki_propose` 核准寫回 Obsidian |
+| **S2. Brainstorming**<br>（多 AI 腦力激盪） | **通道 A**（本機直連） | **已實測驗證**（[ai-factory-multi-lens-brainstorm](https://github.com/TaylorShiehUSI/ai-factory-multi-lens-brainstorm)）：公開市調（Muse / 網路檢索）→ **Orca 智囊**：同份 `BRIEF.md` 開 3 Worktree **賽馬盲測** ＋ 角色卡（發散 / 唯讀 Codex 毒舌評論 / 落地） | **Level 1 輕煞車**<br>逐行 Diff 比較衝突，收斂 `DECISION.md`，Git 版控保留每輪思路 | 純 Markdown 留本機，徹底反從眾；可隨時回溯舊版點子 | 勝出方案與「淘汰原因」採單向 Append-Only 寫回 Obsidian Wiki（已實測打通） |
+| **S3. 登山社對帳**<br>（LINE 報名付費） | **通道 B**<br>LINE → **GAS + Sheet** → 本機 Pull | 本機腳本對帳（選配 `agy` 處理模糊暱稱）；L0/L6 Muse 可背景盯公開入山／氣象公告 | **Level 1 輕煞車**<br>自動比對產表；異常或對外通知前私訊 PM 確認 | **不經第三方 AI 雲端、免開外網 Tunnel**；LINE 僅傳後五碼／序號，完整個資留本機，關機不漏單 | 邊界規則（如暱稱去空白）寫回 Wiki |
+| **S4. 處理一般事務**<br>（摘要、翻譯、比價） | **通道 C**（Muse 雲端／Orca Cloud）或 **通道 B** | **Muse 當 L0 雲端秘書**（或 Orca 常駐 Bot）背景自動處理 | **Level 0 全自動**（草稿／個人整理）<br>**Level 1 輕煞車**（需對外發群組時） | 僅處理公開／低敏資訊；家裡電腦關機也能跑 | 常用模板存為 Skill 或個人筆記 |
+| **S5. 處理機敏事務**<br>（公司文件、報價、財務） | **通道 A**（嚴格本機直連） | 本機隔離目錄 ＋ 雙 AI 唯讀交叉複核關鍵數字與條款 | **Level 2 硬紅線**<br>嚴禁自動外發、強制雙重複核＋人類核對 Diff 後人工送出 | **嚴禁經過任何第三方雲端 Webhook 或雲端 VM**；原檔與 SQLite 全鎖本機 | 僅提煉「脫敏後的通用原則／SOP」進 Wiki |
+| **S6. 生活交易實戰**<br>（高鐵查票 / 訂機票） | **通道 B**<br>1 對 1 本人白名單 LINE 私訊 → GAS/Sheet（鎖 `POLL_SECRET` + `ALLOWED_USER_IDS`） | **已實測高鐵查票**（[ai-factory-line-orca-thsr](https://github.com/TaylorShiehUSI/ai-factory-line-orca-thsr)）：本機每 4 秒 Pull 查公開時刻表＋早鳥試算推 3 班；進階訂票採雙代理分離（`Muse 1` 無帳號比價 ≠ `Muse 2` 帶帳號填表） | **Level 2 硬紅線（交易版）**<br>高鐵由人類至 **T-EX App** 親自驗證碼與付款；機票核准綁定「方案編號 ＋ 價格上限」，漲價即 `STALE` 暫停 | 不經 Orca Cloud、免開外網 Tunnel、不觸碰驗證碼與信用卡；`Muse` 外掛強制先經唯讀 Codex 體檢並鎖定獨立乾淨 Chrome Profile | 常用站別／航空公司偏好與踩雷紀錄寫回個人 Wiki |
 
 ---
 
