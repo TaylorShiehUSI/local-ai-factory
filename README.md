@@ -12,9 +12,11 @@
 > **Status: v0.4-rfc（Phase 0.5 實戰驗證全數通關 ✅，5/6 場景已完成實機驗證）**  
 > 本專案已完成 [Codex 獨立唯讀審閱](docs/reviews/01-codex-rfc-review.md)、定版六角微核心與 [全場景混血藍圖（S1–S6）](docs/06-multi-scenario-blueprint.md)，並已在 Windows 上實戰跑通 **S1 軟體開發（雙 AI Worktree 閉環）**、**S2 多視角腦力激盪（Series 00）**、**S3 組織報名對帳（LINE + GAS Pull）**、**S5 純本機離線機敏複核（Series 04：`ollama / gemma4:e2b` + Fail-Closed + SHA-256 封條）**、**S6 生活交易實戰（高鐵快車道 × 無頭 Muse 研究 × 家庭群組 ＋ T-EX 斷路器）** 與 **本機 Obsidian Wiki 單向 Append-Only 沉澱**。歡迎透過 GitHub Issues / Discussions 提出批評與改進建議！
 
-### 60 秒體驗：叫你正在用的 AI 來面試 AI Factory 全系列
+### 2 分鐘漫畫版手冊 ＆ 60 秒 AI 面試入口
 
-懶得先啃 7 份架構文件？直接把下面這段貼給你的 **Claude / Cursor / Antigravity / Codex**：
+> 📖 **懶得看文字？直接滑完 12 頁漫畫**：[**《部長整頓失控 AI 大作戰》2 分鐘漫畫版新手手冊**](docs/comic-guide.md)（手機／電腦一路往下滑，2 分鐘看懂全 6 冊系列！）
+
+或者直接把下面這段貼給你的 **Claude / Cursor / Antigravity / Codex**，叫 AI 幫你做 60 秒適配診斷：
 
 ```text
 請讀取這個 Repo 的 AGENTS.md，用 60 秒問我 3 個問題，
@@ -109,6 +111,7 @@
 
 | 文件 | 內容重點 | 建議閱讀時間 |
 | :--- | :--- | :---: |
+| **[comic-guide.md](docs/comic-guide.md)** | **📖 2 分鐘漫畫版手冊（《部長整頓失控 AI 大作戰》）**：12 頁全彩圖文，一路往下滑秒懂全 6 冊系列 | 2 分鐘 |
 | **[01-prd.md](docs/01-prd.md)** | 動機、使用者故事、核心功能需求、**Non-Goals（刻意不做什麼）**、三條治理紅線 | 5 分鐘 |
 | **[02-architecture.md](docs/02-architecture.md)** | 現況（As-Is）既有模組整合、可擴充四層架構（To-Be）、RBAC/TBAC 矩陣、5 張 SQLite 核心表與 MCP 介面 | 8 分鐘 |
 | **[03-roadmap.md](docs/03-roadmap.md)** | Phase 0–3 漸進落地路線圖、每階段驗收標準（DoD）與 Windows/Client 風險控管 | 4 分鐘 |
