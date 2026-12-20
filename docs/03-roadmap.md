@@ -39,10 +39,12 @@
 - **已驗證成果**：
   - **起手式驗證**：[orca-dual-agent-quickstart](https://github.com/TaylorShiehUSI/orca-dual-agent-quickstart) — 驗證 Windows 非 OneDrive 目錄建立 Worktree、Orca 掛載雙 Agent、逐行 Diff、Push / PR / Merge 與清理全流程。
   - **真實專案閉環與方法論**：[dual-ai-worktree-loop-playbook](https://github.com/TaylorShiehUSI/dual-ai-worktree-loop-playbook) — 以真實專案在獨立 Worktree 完成前端防呆與測試補齊（`11/11` 全過），經 `codex exec -s read-only --ephemeral` 獨立審查取得 `VERDICT: PASS`，並由人類在 Orca 儀表板檢視 Diff 做最終放行決策。
+  - **生活交易統一管線與外掛體檢實戰**：[ai-factory-line-orca-thsr](https://github.com/TaylorShiehUSI/ai-factory-line-orca-thsr) — 完成第三方外掛（`woyun520/orca-mira-plugins` `muse-browser` v0.8.9，12 支核心檔）唯讀 Codex 資安體檢，針對終端自動派發（Prompt Injection）與 `Storage.getCookies` 過寬兩項 High 風險以「獨立隔離 Chrome Profile ＋ 停用日常 Chrome 複用 ＋ 禁用終端派發」條件放行；實測打通 `Orca ↔ Muse (MCP)`（`muse_status` / `muse_ask`），並跑通 `LINE → GAS/Sheet（本機每 4 秒 Pull，鎖 POLL_SECRET 與 ALLOWED_USER_IDS）→ 台灣高鐵 3 班推薦 → T-EX App 手動取票斷路器`。
 - **實測關鍵收穫（直接納入 Phase 1 規格）**：
   1. **Orca 零耦合成立**：即使 `orca` CLI 不在 `PATH`，標準 `git worktree` 仍會即時同步顯示於 Orca 桌面 UI（含未推送筆數、行數變動與逐行 Diff），人類握有最終發布與建 PR 權限。
   2. **Windows PowerShell 呼叫 `codex -s read-only` 避坑**：須採 stdin pipe（`$prompt | codex -c 'mcp_servers={}' -c 'notify=[]' exec -s read-only --ephemeral -C <worktree> -`）並對 `{}` / `[]` 加單引號。
   3. **外層 Evidence-Packer ＋ 內層唯讀審查模式**：Windows `read-only` sandbox 下 Codex 啟動子行程可能受限；實務上維持 `-s read-only` 不降權，改由外層受信任腳本先擷取乾淨工作樹狀態、精確 SHA、`git show` 逐字 Diff 與測試輸出餵入審查，既避開 OS 沙箱限制，也直接落實三節點即時 SHA 驗證。
+  4. **Windows 獨立 Chrome Profile 鎖檔避坑**：以獨立 `dataDir` 登入雲端代理（如 Muse）後，須先關閉該獨立 Chrome 行程，才能讓 Orca 背景無頭 Chrome（CDP）順利接管，避免啟動逾時。
 
 ---
 

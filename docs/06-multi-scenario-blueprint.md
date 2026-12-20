@@ -66,7 +66,7 @@
 | **3. 登山社對帳**<br>（LINE 報名付費） | **通道 B**<br>LINE → **GAS + Sheet** → 本機 Pull | 本機腳本對帳（選配 `agy` 處理模糊暱稱）；L0/L6 Muse 可背景盯公開入山／氣象公告 | **Level 1 輕煞車**<br>自動比對產表；異常或對外通知前私訊 PM 確認 | **不經第三方 AI 雲端、免開外網 Tunnel**；LINE 僅傳後五碼／序號，完整個資留本機，關機不漏單 | 邊界規則（如暱稱去空白）寫回 Wiki |
 | **4. 處理一般事務**<br>（摘要、翻譯、比價） | **通道 C**（Muse 雲端／Orca Cloud）或 **通道 B** | **Muse 當 L0 雲端秘書**（或 Orca 常駐 Bot）背景自動處理 | **Level 0 全自動**（草稿／個人整理）<br>**Level 1 輕煞車**（需對外發群組時） | 僅處理公開／低敏資訊；家裡電腦關機也能跑 | 常用模板存為 Skill 或個人筆記 |
 | **5. 處理機敏事務**<br>（公司文件、報價、財務） | **通道 A**（嚴格本機直連） | 本機隔離目錄 ＋ 雙 AI 唯讀交叉複核關鍵數字與條款 | **Level 2 硬紅線**<br>嚴禁自動外發、強制雙重複核＋人類核對 Diff 後人工送出 | **嚴禁經過任何第三方雲端 Webhook 或雲端 VM**；原檔與 SQLite 全鎖本機 | 僅提煉「脫敏後的通用原則／SOP」進 Wiki |
-| **6. 訂機票實戰**<br>（LINE × Muse 1 & 2） | **通道 B**<br>1 對 1 本人白名單 LINE 私訊 → GAS/Sheet | **雙代理分離**：<br>① `Muse 1`（無帳號唯讀比價）<br>② `Muse 2`（帶帳號受控填表到付款前） | **Level 2 硬紅線（交易版）**<br>LINE 核准綁定「**方案編號 ＋ 價格上限**」；漲價或換班即 `STALE` 暫停 | `Muse 1` 零付款權限防網頁注入；`Muse 2` 僅接受本人私訊核准，**最後刷卡交由銀行 3DS / OTP 簡訊**當硬斷路器，護照／卡號不入 LINE 明文 | 航空公司偏好、退改踩雷紀錄寫回個人 Wiki |
+| **6. 生活交易實戰**<br>（高鐵查票 / 訂機票） | **通道 B**<br>1 對 1 本人白名單 LINE 私訊 → GAS/Sheet（鎖 `POLL_SECRET` + `ALLOWED_USER_IDS`） | **已實測高鐵查票**（[ai-factory-line-orca-thsr](https://github.com/TaylorShiehUSI/ai-factory-line-orca-thsr)）：本機每 4 秒 Pull 查公開時刻表＋早鳥試算推 3 班；進階訂票採雙代理分離（`Muse 1` 無帳號比價 ≠ `Muse 2` 帶帳號填表） | **Level 2 硬紅線（交易版）**<br>高鐵由人類至 **T-EX App** 親自驗證碼與付款；機票核准綁定「方案編號 ＋ 價格上限」，漲價即 `STALE` 暫停 | 不經 Orca Cloud、免開外網 Tunnel、不觸碰驗證碼與信用卡；`Muse` 外掛強制先經唯讀 Codex 體檢並鎖定獨立乾淨 Chrome Profile | 常用站別／航空公司偏好與踩雷紀錄寫回個人 Wiki |
 
 ---
 
